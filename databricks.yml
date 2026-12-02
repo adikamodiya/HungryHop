@@ -1,0 +1,50 @@
+# R15 - Declarative Automation Bundle for the HungryHop project.
+#
+# - pipeline: refreshes gold.orders_enriched in the TARGET catalog from the
+#   shared curated hop.silver layer (serverless)
+# - job: hop_daily_<target> - daily refresh + row-parity validation (2 tasks,
+#   at most 5 allowed, serverless)
+# - targets: dev -> catalog hop_dev, prod -> catalog hop_prod
+
+bundle:
+  name: hop_project
+
+variables:
+  catalog:
+    description: Catalog the pipeline publishes gold tables into
+    default: hop
+
+resources:
+  pipelines:
+    hop_gold_pipeline:
+      name: hop-gold-orders-enriched-${bundle.target}
+      catalog: ${var.catalog}
+      schema: gold
+      serverless: true
+      libraries:
+        - file:
+            path: ./hop_pipeline/gold_transformations/orders_enriched.py
+
+  jobs:
+    hop_daily:
+      name: hop_daily_${bundle.target}
+      description: Daily refresh + validation of the gold layer (R15)
+      tasks:
+        - task_key: refresh_gold
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.hop_gold_pipeline.id}
+        - task_key: validate_gold
+          depends_on:
+            - task_key: refresh_gold
+          notebook_task:
+            notebook_path: ./hop_pipeline/validate_gold_daily.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+targets:
+  dev:
+    variables:
+      catalog: hop_dev
+  prod:
+    variables:
+      catalog: hop_prod

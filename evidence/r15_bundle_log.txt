@@ -1,0 +1,41 @@
+R15 bundle log - HungryHop (hop_project)
+Executed with the Databricks CLI from the bundle root (/Workspace/Users/custom001x@gmail.com/HungryHop).
+Order: validate -> deploy dev -> run dev -> deploy prod -> run prod. Every deploy and run command
+names its target on the command line (-t dev / -t prod).
+
+$ databricks bundle validate -t dev
+Name: hop_project
+Target: dev
+Workspace:
+  User: custom001x@gmail.com
+  Path: /Workspace/Users/custom001x@gmail.com/.bundle/hop_project/dev
+
+Validation OK!
+
+$ databricks bundle deploy -t dev
+Uploading bundle files to /Workspace/Users/custom001x@gmail.com/.bundle/hop_project/dev/files...
+Current Deployment Version: https://dbc-de868f4b-f279.cloud.databricks.com/deployments/2556923491518129?version=1
+Created pipelines.hop_gold_pipeline
+Created jobs.hop_daily
+Files: 44 uploaded, 0 deleted
+Resources: 2 created, 0 changed, 0 deleted, 0 unchanged
+
+$ databricks bundle run hop_daily -t dev
+Run URL: https://dbc-de868f4b-f279.cloud.databricks.com/jobs/479977654198683/runs/127768191204611?o=7474649491412411
+
+2026-12-02 02:56:49 "hop_daily_dev" RUNNING
+2026-12-02 02:58:10 "hop_daily_dev" TERMINATED SUCCESS
+
+$ databricks bundle deploy -t prod
+Uploading bundle files to /Workspace/Users/custom001x@gmail.com/.bundle/hop_project/prod/files...
+Current Deployment Version: https://dbc-de868f4b-f279.cloud.databricks.com/deployments/2556923491518192?version=1
+Created pipelines.hop_gold_pipeline
+Created jobs.hop_daily
+Files: 44 uploaded, 0 deleted
+Resources: 2 created, 0 changed, 0 deleted, 0 unchanged
+
+$ databricks bundle run hop_daily -t prod
+Run URL: https://dbc-de868f4b-f279.cloud.databricks.com/jobs/1006949733642884/runs/1061822989070031?o=7474649491412411
+
+2026-12-02 02:59:02 "hop_daily_prod" RUNNING
+2026-12-02 03:00:12 "hop_daily_prod" TERMINATED SUCCESS
