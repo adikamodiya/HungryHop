@@ -1,0 +1,529 @@
+{
+  "datasets": [
+    {
+      "name": "orders_metrics",
+      "displayName": "Order Metrics (hop.analytics.mv_orders)",
+      "asset_name": "hop.analytics.mv_orders"
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "HungryHop Ops",
+      "layout": [
+        {
+          "widget": {
+            "name": "late_rate_counter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "late_rate",
+                      "expression": "MEASURE(`late_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Late Rate",
+                "showTitle": true,
+                "description": "Late delivered orders (>5 min instant / >20 min standard) as a share of delivered"
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "late_rate",
+                  "displayName": "Late Rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "order_count_counter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "order_count",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Orders",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "order_count",
+                  "displayName": "Orders",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "gmv_counter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "gmv",
+                      "expression": "MEASURE(`gmv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "GMV (delivered)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "gmv",
+                  "displayName": "GMV",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cancellation_rate_counter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "cancellation_rate",
+                      "expression": "MEASURE(`cancellation_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Cancellation Rate",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "cancellation_rate",
+                  "displayName": "Cancellation Rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "city_filter",
+            "queries": [
+              {
+                "name": "city_domain",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_city",
+                      "expression": "`customer_city`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "City",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "customer_city",
+                    "queryName": "city_domain",
+                    "displayName": "City"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "class_filter",
+            "queries": [
+              {
+                "name": "class_domain",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "delivery_class",
+                      "expression": "`delivery_class`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Delivery Class",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "delivery_class",
+                    "queryName": "class_domain",
+                    "displayName": "Delivery Class"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "date_range_filter",
+            "queries": [
+              {
+                "name": "date_domain",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "placed_date",
+                      "expression": "`placed_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "frame": {
+                "title": "Date Range",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "placed_date",
+                    "queryName": "date_domain",
+                    "displayName": "Placed Date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "orders_by_date_line",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "placed_date",
+                      "expression": "`placed_date`"
+                    },
+                    {
+                      "name": "orders",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Orders per Day",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "placed_date",
+                  "displayName": "Placed Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "orders",
+                  "displayName": "Orders",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "gmv_by_city_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_city",
+                      "expression": "`customer_city`"
+                    },
+                    {
+                      "name": "gmv",
+                      "expression": "MEASURE(`gmv`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "GMV by City",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "customer_city",
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "gmv"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "gmv",
+                  "displayName": "GMV",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "orders_by_class_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "delivery_class",
+                      "expression": "`delivery_class`"
+                    },
+                    {
+                      "name": "order_count",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Orders by Delivery Class",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "order_count",
+                  "displayName": "Orders",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "delivery_class",
+                  "displayName": "Delivery Class",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 3,
+            "width": 4,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}

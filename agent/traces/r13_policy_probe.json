@@ -1,0 +1,26 @@
+{
+  "probe_id": "r13_policy_probe",
+  "question": "How late does an Instant order have to be before the customer gets a coupon?",
+  "trace_id": "tr-10332f7f4b08a83a7655a00bffb7d643",
+  "tool_calls": [
+    {
+      "name": "hop__genai__search_sop",
+      "args": {
+        "query": "Instant order late coupon"
+      },
+      "result_excerpt": "[{\"chunk_id\": \"03_Late_Delivery_Compensation_Instant.md::03\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"Coupon amount\", \"text\": \"# Late Delivery Compensation\\n\\nApplies to: Instant orders (10 minute promise) only\\n\\n## Coupon amount\\n\\nA late Instant order earns a base coup"
+    },
+    {
+      "name": "hop__genai__search_sop",
+      "args": {
+        "query": "Instant order late threshold"
+      },
+      "result_excerpt": "[{\"chunk_id\": \"03_Late_Delivery_Compensation_Instant.md::02\", \"doc_name\": \"03_Late_Delivery_Compensation_Instant.md\", \"heading\": \"When an order counts as late\", \"text\": \"# Late Delivery Compensation\\n\\nApplies to: Instant orders (10 minute promise) only\\n\\n## When an order counts as late\\n\\nAn Insta"
+    }
+  ],
+  "final_answer": "An Instant order is considered late when it is delivered more than 5 minutes past its promise [03_Late_Delivery_Compensation_Instant.md::02]. At this point, the customer earns a base coupon of Rs 40, which is then scaled by the customer's membership tier when the restaurant or the rider is at fault [03_Late_Delivery_Compensation_Instant.md::03].",
+  "cited_chunk_ids": [
+    "03_Late_Delivery_Compensation_Instant.md::02",
+    "03_Late_Delivery_Compensation_Instant.md::03"
+  ]
+}

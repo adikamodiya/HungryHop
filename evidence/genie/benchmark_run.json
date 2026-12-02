@@ -1,0 +1,65 @@
+{
+  "run_id": "01f1ed5472bb144f9ffdd15c70ff5087",
+  "space_id": "01f1ed52576318648af08edbe2eb099d",
+  "executed_at": "2026-12-01T06:57:18Z",
+  "execution_mode": "EXECUTION_MODE_AGENT",
+  "summary": {
+    "total": 10,
+    "good": 10,
+    "bad": 0,
+    "all_genie_sql_single_statement": true,
+    "all_executed": true
+  },
+  "results": [
+    {
+      "id": "B01",
+      "question": "How many orders were placed in August 2026?",
+      "genie_sql": "SELECT count(*) AS orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key\nWHERE d.year = 2026 AND d.month = 8"
+    },
+    {
+      "id": "B02",
+      "question": "What is the cancellation rate in each city?",
+      "genie_sql": "SELECT `zone_city`, ROUND(MEASURE(`cancellation_rate`), 4) AS cancellation_rate\nFROM hop.analytics.mv_orders\nGROUP BY ALL\nORDER BY `zone_city`"
+    },
+    {
+      "id": "B03",
+      "question": "What share of delivered Instant orders were late?",
+      "genie_sql": "SELECT round(try_divide(count_if(f.actual_minutes_past_promise > 5),count(*)), 4) AS late_share\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered' AND f.delivery_class = 'instant'"
+    },
+    {
+      "id": "B04",
+      "question": "What share of delivered Standard orders were late?",
+      "genie_sql": "SELECT round(try_divide(count_if(f.actual_minutes_past_promise > 20),count(*)), 4) AS late_share\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered' AND f.delivery_class = 'standard'"
+    },
+    {
+      "id": "B05",
+      "question": "What is the average delivery time in minutes of delivered orders for each delivery class?",
+      "genie_sql": "SELECT f.delivery_class, round(avg(f.actual_minutes_past_promise), 2) AS avg_delivery_minutes\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered'\nGROUP BY f.delivery_class\nORDER BY f.delivery_class"
+    },
+    {
+      "id": "B06",
+      "question": "Which restaurant (restaurant_id) had the most delivered orders?",
+      "genie_sql": "SELECT r.restaurant_id, count(*) AS delivered_orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_restaurant r ON f.restaurant_sk = r.restaurant_sk\nWHERE f.status = 'delivered'\nGROUP BY r.restaurant_id\nORDER BY delivered_orders DESC, r.restaurant_id\nLIMIT 1"
+    },
+    {
+      "id": "B07",
+      "question": "What was the total value of delivered orders for each customer tier?",
+      "genie_sql": "SELECT c.tier, round(sum(f.order_value), 2) AS delivered_value\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk\nWHERE f.status = 'delivered'\nGROUP BY c.tier\nORDER BY c.tier"
+    },
+    {
+      "id": "B08",
+      "question": "How many delivered orders went to each zone type in July 2026?",
+      "genie_sql": "SELECT z.zone_type, count(*) AS delivered_orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk\nJOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key\nWHERE f.status = 'delivered'\n  AND d.year = 2026\n  AND d.month = 7\n  AND z.zone_type IS NOT NULL\nGROUP BY z.zone_type\nORDER BY z.zone_type"
+    },
+    {
+      "id": "B09",
+      "question": "What is the late rate of delivered orders in each city?",
+      "genie_sql": "SELECT c.city, round(try_divide(sum(CASE WHEN f.actual_minutes_past_promise > CASE WHEN f.delivery_class = 'instant' THEN 5 ELSE 20 END THEN 1 ELSE 0 END),count(*)), 4) AS late_rate\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk\nWHERE f.status = 'delivered' AND c.city IS NOT NULL\nGROUP BY c.city\nORDER BY late_rate DESC"
+    },
+    {
+      "id": "B10",
+      "question": "How many hop_pro customers placed at least one order?",
+      "genie_sql": "SELECT count(DISTINCT f.customer_sk) AS hop_pro_customers_with_orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk\nWHERE c.tier ILIKE '%hop_pro%'"
+    }
+  ]
+}

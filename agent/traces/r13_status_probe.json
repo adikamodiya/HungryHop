@@ -1,0 +1,16 @@
+{
+  "probe_id": "r13_status_probe",
+  "question": "What's the status of order ORD-40123?",
+  "trace_id": "tr-eaaec1aeed4e50c8604343f0ddb09319",
+  "tool_calls": [
+    {
+      "name": "hop.genai.lookup_order",
+      "args": {
+        "order_id": "ORD-40123"
+      },
+      "result_excerpt": "[{\"order_id\": \"ORD-40123\", \"status\": \"delivered\", \"delivery_class\": \"standard\", \"ticket_id\": \"\", \"issue_code\": \"\", \"promised_minutes\": 35, \"actual_minutes_past_promise\": 3.0}]"
+    }
+  ],
+  "final_answer": "The status of order ORD-40123 is \"delivered\". It was delivered 3 minutes past the promised time, with a promised delivery time of 35 minutes using the standard delivery class. Since it was delivered, there is no active support ticket associated with this order.",
+  "cited_chunk_ids": []
+}

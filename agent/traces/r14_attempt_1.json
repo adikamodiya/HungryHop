@@ -1,0 +1,61 @@
+{
+  "question": "For ORD-50003: was the order late under the right SOP, and what compensation does the customer get?",
+  "attempt": 1,
+  "trace_id": "tr-a1cbfa32d937fd43091ff71717b2678f",
+  "route": [
+    "data",
+    "policy",
+    "adjudication",
+    "verifier"
+  ],
+  "specialists": {
+    "data": {
+      "order_id": "ORD-50003",
+      "status": "delivered",
+      "delivery_class": "standard",
+      "ticket_id": "TKT-50003",
+      "issue_code": "RIDER_DELAY",
+      "promised_minutes": 35,
+      "actual_minutes_past_promise": 22.0,
+      "tier": "hop_pro"
+    },
+    "policy": {
+      "cited_chunk_ids": [
+        "04_Late_Delivery_Compensation_Standard.md::04",
+        "04_Late_Delivery_Compensation_Standard.md::02",
+        "04_Late_Delivery_Compensation_Standard.md::03",
+        "05_Membership_Tiers_and_Coupon_Scaling.md::02",
+        "05_Membership_Tiers_and_Coupon_Scaling.md::03"
+      ],
+      "answer": "Based on the provided SOP chunks, here are the answers to your questions:\n\n1. The applicable SOP is the one for Standard orders, as indicated by the \"Applies to\" line in chunks such as [04_Late_Delivery_Compensation_Standard.md::04], which states \"Applies to: Standard orders (30 to 45 minute promise) only\".\n2. A Standard order counts as late when it is delivered more than 20 minutes past its promise, as stated in [04_Late_Delivery_Compensation_Standard.md::02].\n3. The base coupon for a late Standard order is **Rs 60**, as stated in [04_Late_Delivery_Compensation_Standard.md::03].\n4. The tier multipliers are: `free` **x1**, `hop_plus` **x1.5**, `hop_pro` **x2**, as stated in [05_Membership_Tiers_and_Coupon_Scaling.md::02]. These multipliers apply when the restaurant or the rider is at fault, as stated in [05_Membership_Tiers_and_Coupon_Scaling.md::03]."
+    },
+    "adjudication": {
+      "fault": "rider",
+      "delivered": true,
+      "is_late": true,
+      "compensation_type": "coupon",
+      "amount": 120.0,
+      "reason_code": "STANDARD_LATE_RIDER_FAULT"
+    }
+  },
+  "verifier": {
+    "agrees": true,
+    "decision": {
+      "fault": "rider",
+      "delivered": true,
+      "is_late": true,
+      "compensation_type": "coupon",
+      "amount": 120.0,
+      "reason_code": "STANDARD_LATE_RIDER_FAULT"
+    }
+  },
+  "verdict": {
+    "fault": "rider",
+    "delivered": true,
+    "is_late": true,
+    "compensation_type": "coupon",
+    "amount": 120.0,
+    "reason_code": "STANDARD_LATE_RIDER_FAULT"
+  },
+  "final_answer": "ORD-50003 was a standard order delivered 22.0 minutes past its 35-minute promise. Verdict: delivered=True, is_late=True, fault=rider, compensation=coupon of Rs 120.0 (STANDARD_LATE_RIDER_FAULT)."
+}

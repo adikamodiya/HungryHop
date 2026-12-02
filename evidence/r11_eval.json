@@ -1,0 +1,35 @@
+{
+  "hit_rate_at_5": 1.0,
+  "mrr": 0.8722,
+  "judges_status": "ran",
+  "judges": {
+    "n_judged": 21,
+    "correct": 18,
+    "partial": 1,
+    "incorrect": 2,
+    "refusal_u01_u02": "correct",
+    "per_question": {
+      "G01": "correct",
+      "G02": "correct",
+      "G03": "correct",
+      "G04": "correct",
+      "G05": "correct",
+      "G06": "correct",
+      "G07": "correct",
+      "G08": "correct",
+      "G09": "correct",
+      "G10": "correct",
+      "G11": "correct",
+      "G12": "incorrect",
+      "G13": "correct",
+      "G14": "correct",
+      "G15": "partial",
+      "G16": "correct",
+      "G17": "correct",
+      "G18": "correct",
+      "G19": "incorrect",
+      "U01": "correct",
+      "U02": "correct"
+    }
+  }
+}

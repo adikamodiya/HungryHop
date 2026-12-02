@@ -1,0 +1,96 @@
+{
+  "space_id": "01f1ed52576318648af08edbe2eb099d",
+  "title": "HungryHop Delivery Analytics",
+  "description": "R8 Genie space over the HungryHop order star schema (hop.analytics). Late thresholds: instant >5 min, standard >20 min, measured from the accepted event.",
+  "url": "https://dbc-a30735a1-f0c5.cloud.databricks.com/genie/spaces/01f1ed52576318648af08edbe2eb099d",
+  "warehouse_id": "78d419cb76b1d7e9",
+  "created_at": "2026-12-01T06:42:13.443Z",
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "hop.analytics.dim_customer"
+      },
+      {
+        "identifier": "hop.analytics.dim_date"
+      },
+      {
+        "identifier": "hop.analytics.dim_restaurant"
+      },
+      {
+        "identifier": "hop.analytics.dim_zone"
+      },
+      {
+        "identifier": "hop.analytics.fact_orders"
+      }
+    ],
+    "metric_views": [
+      {
+        "identifier": "hop.analytics.mv_orders"
+      }
+    ]
+  },
+  "instructions_text": [
+    "# Business context\n",
+    "- fact_orders holds one row per order. Status values: delivered, cancelled. Totals: 14,960 orders (13,921 delivered, 1,039 cancelled).\n",
+    "- delivery_class values: instant, standard.\n",
+    "- Delivery time is measured from the accepted event. fact_orders.actual_minutes_past_promise = actual delivery minutes minus promised minutes for the order (positive = delivered late, negative = early). It is populated ONLY for delivered orders; cancelled orders have NULL.\n",
+    "- LATE DEFINITION (use exactly): a delivered order is late when actual_minutes_past_promise > 5 for delivery_class = 'instant', and actual_minutes_past_promise > 20 for delivery_class = 'standard'. There is no 'late' column; compute it with CASE WHEN on actual_minutes_past_promise.\n",
+    "- hop.analytics.mv_orders is the metric view that defines the order KPIs exactly once: order_count, delivered_orders, cancellation_rate, avg_delivery_minutes, late_rate, gmv.\n",
+    "- If a question needs one of these KPIs, query hop.analytics.mv_orders FIRST (measures via MEASURE(...)), grouping by its dimensions (delivery_class, customer_city, customer_tier, zone_city, zone_type, restaurant_name, placed_date). Fall back to computing from fact_orders only if the metric view cannot answer the grouping, and follow the formula rules above exactly.\n",
+    "- gmv = SUM(order_value) over delivered orders, in rupees.\n",
+    "# Joins and dates\n",
+    "- fact_orders.customer_sk -> dim_customer.customer_sk (dim_customer: customer_id, city, tier with values free / hop_plus / hop_pro)\n",
+    "- fact_orders.restaurant_sk -> dim_restaurant.restaurant_sk (dim_restaurant: restaurant_id, name, cuisine, rating; SCD2 history - filter is_current = true unless a point in time is asked)\n",
+    "- fact_orders.zone_sk -> dim_zone.zone_sk (dim_zone: zone_id, city, zone_type with values core / suburb / outskirts)\n",
+    "- fact_orders.placed_date_key -> dim_date.date_key (yyyymmdd int; group months via dim_date.month_start, a DATE)\n",
+    "# Answering rules\n",
+    "- ALWAYS answer with exactly ONE SQL statement: a single SELECT or WITH query. Never more than one statement, never INSERT/UPDATE/DELETE/DDL.\n",
+    "- Always show the SQL you ran and a small result table.\n",
+    "- For 'most', 'top', 'highest' questions, return the winner with ORDER BY <count/aggregate> DESC and LIMIT n (break ties by the id column), exactly like the trusted examples. Do not use RANK()/window functions for these.\n",
+    "- All shares and rates (late rate, late share, cancellation rate) must be returned as fractions between 0 and 1 rounded to 4 decimals - NEVER multiply by 100 and NEVER label them as percent. Round monetary amounts to 2 decimals."
+  ],
+  "trusted_examples": [
+    {
+      "id": "00000000000000000000000000000011",
+      "question": "What is the overall late rate of delivered orders?",
+      "sql": "SELECT round(sum(CASE WHEN f.actual_minutes_past_promise > CASE WHEN f.delivery_class = 'instant' THEN 5 ELSE 20 END THEN 1 ELSE 0 END) / count(*), 4) AS late_rate\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered'"
+    },
+    {
+      "id": "00000000000000000000000000000012",
+      "question": "What is the cancellation rate in each city?",
+      "sql": "SELECT z.city, round(count_if(f.status = 'cancelled') / count(*), 4) AS cancellation_rate\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_zone z ON f.zone_sk = z.zone_sk\nGROUP BY z.city\nORDER BY z.city"
+    },
+    {
+      "id": "00000000000000000000000000000013",
+      "question": "What is the average delivery time in minutes of delivered orders for each delivery class?",
+      "sql": "SELECT f.delivery_class, round(avg(f.actual_minutes_past_promise), 2) AS avg_delivery_minutes\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered'\nGROUP BY f.delivery_class\nORDER BY f.delivery_class"
+    },
+    {
+      "id": "00000000000000000000000000000014",
+      "question": "How many orders were placed in each month?",
+      "sql": "SELECT d.month_start, count(*) AS orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_date d ON f.placed_date_key = d.date_key\nGROUP BY d.month_start\nORDER BY d.month_start"
+    },
+    {
+      "id": "00000000000000000000000000000015",
+      "question": "What is the total value of delivered orders for each customer tier?",
+      "sql": "SELECT c.tier, round(sum(f.order_value), 2) AS delivered_value\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_customer c ON f.customer_sk = c.customer_sk\nWHERE f.status = 'delivered'\nGROUP BY c.tier\nORDER BY c.tier"
+    },
+    {
+      "id": "00000000000000000000000000000016",
+      "question": "Which restaurant had the most delivered orders?",
+      "sql": "SELECT r.restaurant_id, count(*) AS delivered_orders\nFROM hop.analytics.fact_orders f\nJOIN hop.analytics.dim_restaurant r ON f.restaurant_sk = r.restaurant_sk\nWHERE f.status = 'delivered'\nGROUP BY r.restaurant_id\nORDER BY delivered_orders DESC, r.restaurant_id\nLIMIT 1"
+    },
+    {
+      "id": "00000000000000000000000000000017",
+      "question": "What share of delivered Instant orders were late?",
+      "sql": "SELECT round(count_if(f.actual_minutes_past_promise > 5) / count(*), 4) AS late_share\nFROM hop.analytics.fact_orders f\nWHERE f.status = 'delivered' AND f.delivery_class = 'instant'"
+    }
+  ],
+  "sample_questions": [
+    "What is the overall late rate of delivered orders?",
+    "What is the cancellation rate in each city?",
+    "How many orders were placed in each month?",
+    "What is the average delivery time in minutes of delivered orders for each delivery class?",
+    "Which restaurant had the most delivered orders?"
+  ]
+}
